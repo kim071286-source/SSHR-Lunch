@@ -925,7 +925,9 @@ function renderRoomDetail() {
 
   setSyncLine(syncStatusText(room), sb.ready() ? '' : '');
   renderStatusBoard();
-  renderSelfCard();
+  const ae = document.activeElement;
+  const selfFocused = !!ae && ['selfName', 'selfNameInput', 'selfMenu'].includes(ae.id);
+  if (!selfFocused) renderSelfCard();
   if (!$('inviteCard').hidden) fillInvite();
 }
 
@@ -1081,6 +1083,7 @@ function renderSelfCard() {
 
   ui.selfStatus = '참석';
   $$('#selfStatus button').forEach((b) => b.classList.toggle('on', b.dataset.status === '참석'));
+  if (select.value && select.value !== '__custom') loadSelfFromMember(select.value);
 }
 
 function loadSelfFromMember(memberId) {
