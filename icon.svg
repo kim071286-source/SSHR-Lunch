@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="SSHR Lunch">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f5824f"/>
+      <stop offset="0.55" stop-color="#e2582a"/>
+      <stop offset="1" stop-color="#c8411c"/>
+    </linearGradient>
+    <linearGradient id="bowl" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fffdf8"/>
+      <stop offset="1" stop-color="#f3e2cc"/>
+    </linearGradient>
+    <linearGradient id="rice" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fffefb"/>
+      <stop offset="1" stop-color="#f7ead6"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.28" cy="0.18" r="0.8">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="512" height="512" rx="0" fill="url(#bg)"/>
+  <rect width="512" height="512" rx="0" fill="url(#glow)"/>
+
+  <!-- steam -->
+  <g fill="none" stroke="#ffe8d2" stroke-width="13" stroke-linecap="round" opacity="0.9">
+    <path d="M206 178c-14-16 14-26 0-44"/>
+    <path d="M256 166c-14-18 14-28 0-48"/>
+    <path d="M306 178c-14-16 14-26 0-44"/>
+  </g>
+
+  <!-- chopsticks -->
+  <g transform="rotate(38 352 300)" fill="#5c2a12" opacity="0.85">
+    <rect x="336" y="118" width="13" height="196" rx="6.5"/>
+    <rect x="360" y="132" width="13" height="188" rx="6.5"/>
+  </g>
+
+  <!-- rice mound -->
+  <path d="M168 268c8-44 42-70 88-70s80 26 88 70z" fill="url(#rice)"/>
+
+  <!-- bowl -->
+  <path d="M138 262h236c0 84-46 142-118 142S138 346 138 262z" fill="url(#bowl)"/>
+  <ellipse cx="256" cy="262" rx="122" ry="21" fill="#fffdf8"/>
+  <ellipse cx="256" cy="262" rx="100" ry="13" fill="#f0dfc8" opacity="0.65"/>
+  <path d="M196 330c14 22 34 34 60 34" fill="none" stroke="#e9d3b8" stroke-width="10" stroke-linecap="round" opacity="0.8"/>
+
+  <!-- leaf -->
+  <path d="M340 214c22-20 48-18 58-12-2 24-20 42-46 40-8-1-12-14-12-28z" fill="#3f8f5f"/>
+  <path d="M344 232c10-12 26-20 42-24" fill="none" stroke="#2f7049" stroke-width="6" stroke-linecap="round"/>
+</svg>

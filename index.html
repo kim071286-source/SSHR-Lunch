@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="ko" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f7f4ee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15120f" media="(prefers-color-scheme: dark)">
+<meta name="description" content="SSHR Lunch — 점심 메뉴 뽑기, 모임 초대, 참석·메뉴 현황판, 지역 식당 찾기를 한 번에.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="SSHR Lunch">
+<title>SSHR Lunch · 점심 메뉴와 모임</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<div class="app-shell">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">🍚</span>
+      <div class="brand-text">
+        <h1>SSHR Lunch</h1>
+        <p id="todayLine">오늘 점심, 같이 정해요</p>
+      </div>
+    </div>
+    <button id="btnQuickPick" class="icon-btn" type="button" aria-label="바로 뽑기">🎲</button>
+  </header>
+
+  <main id="main">
+
+    <!-- ================= 뽑기 ================= -->
+    <section class="panel" id="tab-pick" data-panel="pick">
+      <div class="filter-block">
+        <div class="chips" id="catChips" aria-label="분류 필터"></div>
+        <div class="chips" id="moodChips" aria-label="기분 필터"></div>
+      </div>
+
+      <div class="pick-card" id="pickCard">
+        <p class="pick-label">오늘의 추천</p>
+        <div class="pick-emoji" id="pickEmoji" aria-hidden="true">🍱</div>
+        <h2 class="pick-name" id="pickName">점심 뽑기</h2>
+        <p class="pick-meta" id="pickMeta">분류와 기분을 고르고 아래 버튼을 눌러 주세요.</p>
+        <div class="pick-tags" id="pickTags"></div>
+      </div>
+
+      <div class="pick-actions">
+        <button id="btnPick" class="btn primary xl" type="button">🎲 점심 뽑기</button>
+        <div class="row">
+          <button id="btnPickAgain" class="btn ghost" type="button">🔁 다시 뽑기</button>
+          <button id="btnPickExclude" class="btn ghost" type="button">🚫 제외하고 다시</button>
+        </div>
+        <button id="btnEatToday" class="btn accent" type="button">✅ 오늘 이거 먹기</button>
+        <button id="btnHideMenu" class="btn link" type="button">이 메뉴는 빼 두기</button>
+      </div>
+
+      <section class="card">
+        <div class="card-head">
+          <h3>최근 먹은 점심</h3>
+          <span class="muted" id="recentCount"></span>
+        </div>
+        <ul class="list" id="recentList"></ul>
+        <p class="empty" id="recentEmpty">아직 기록이 없어요. ‘오늘 이거 먹기’를 누르면 여기에 쌓여요.</p>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h3>메뉴 추가·관리</h3>
+          <button id="btnAddMenu" class="btn small" type="button">＋ 메뉴 추가</button>
+        </div>
+        <h4 class="sub">내가 추가한 메뉴</h4>
+        <ul class="list compact" id="myMenuList"></ul>
+        <p class="empty" id="myMenuEmpty">아직 추가한 메뉴가 없어요.</p>
+        <h4 class="sub">숨긴 기본 메뉴</h4>
+        <ul class="list compact" id="hiddenMenuList"></ul>
+        <p class="empty" id="hiddenMenuEmpty">숨긴 메뉴가 없어요.</p>
+      </section>
+    </section>
+
+    <!-- ================= 모임방 ================= -->
+    <section class="panel" id="tab-room" data-panel="room" hidden>
+      <div id="roomListWrap">
+        <div class="view-head">
+          <h2>모임방</h2>
+          <button id="btnNewRoom" class="btn small primary" type="button">＋ 새 모임</button>
+        </div>
+        <ul class="room-list" id="roomList"></ul>
+        <p class="empty" id="roomEmpty">아직 모임방이 없어요. ‘새 모임’으로 오늘 점심을 만들어 보세요.</p>
+        <p class="hint">모임방을 만들면 초대 문구를 복사해 카톡·문자에 붙여 넣을 수 있어요. Supabase를 연결하면 동료들의 응답이 자동으로 모여요.</p>
+      </div>
+
+      <div id="roomDetail" hidden>
+        <button id="btnBackRooms" class="btn link" type="button">‹ 모임 목록</button>
+
+        <section class="card room-hero">
+          <h2 id="roomTitle">모임</h2>
+          <p class="muted" id="roomWhen"></p>
+          <p class="muted" id="roomWhere"></p>
+          <div class="room-stats" id="roomStats"></div>
+          <div class="row wrap">
+            <button id="btnInvite" class="btn small primary" type="button">📨 초대 문구</button>
+            <button id="btnRoomEdit" class="btn small" type="button">✏️ 수정</button>
+            <button id="btnRoomDelete" class="btn small danger" type="button">삭제</button>
+          </div>
+          <p class="sync-line" id="syncState"></p>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <h3>참석 현황</h3>
+            <button id="btnRefresh" class="btn small" type="button">↻ 새로고침</button>
+          </div>
+          <div class="status-board" id="statusBoard"></div>
+        </section>
+
+        <section class="card">
+          <h3>내 응답 제출</h3>
+          <p class="muted small">이름을 고르고 참석 여부와 메뉴를 남겨 주세요.</p>
+          <label class="field"><span>이름</span>
+            <select id="selfName"></select>
+          </label>
+          <label class="field" id="selfNameInputWrap" hidden><span>이름 직접 입력</span>
+            <input id="selfNameInput" type="text" maxlength="20" placeholder="예: 홍길동" autocomplete="off">
+          </label>
+          <div class="field"><span>참석 여부</span>
+            <div class="seg" id="selfStatus">
+              <button type="button" data-status="참석">참석</button>
+              <button type="button" data-status="불참">불참</button>
+              <button type="button" data-status="미응답">미응답</button>
+            </div>
+          </div>
+          <label class="field"><span>먹고 싶은 메뉴</span>
+            <select id="selfMenu"></select>
+          </label>
+          <button id="btnSubmitRsvp" class="btn primary block" type="button">응답 저장</button>
+        </section>
+
+        <section class="card" id="inviteCard" hidden>
+          <h3>초대 문구</h3>
+          <p class="muted small">복사해서 카톡 단톡방이나 문자에 붙여 넣으세요.</p>
+          <textarea id="inviteText" rows="9" readonly></textarea>
+          <div class="row">
+            <button id="btnCopyInvite" class="btn primary small" type="button">📋 복사</button>
+            <button id="btnShareInvite" class="btn small" type="button">공유</button>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ================= 멤버·그룹 ================= -->
+    <section class="panel" id="tab-mates" data-panel="mates" hidden>
+      <div class="view-head">
+        <h2>멤버·그룹</h2>
+        <div class="row">
+          <button id="btnAddBuddy" class="btn small" type="button">＋ 멤버</button>
+          <button id="btnAddGroup" class="btn small" type="button">＋ 그룹</button>
+        </div>
+      </div>
+
+      <div class="sub-tabs" id="mateSubTabs">
+        <button type="button" data-sub="buddies" class="on">멤버</button>
+        <button type="button" data-sub="groups">그룹</button>
+      </div>
+
+      <div id="subBuddies">
+        <input id="mateSearch" class="search" type="search" placeholder="이름이나 팀으로 찾기" autocomplete="off">
+        <div id="favWrap" hidden>
+          <h4 class="sub">★ 즐겨찾기</h4>
+          <div class="chips" id="favRow"></div>
+        </div>
+        <ul class="list mate-list" id="buddyList"></ul>
+        <p class="empty" id="buddyEmpty">아직 멤버가 없어요. 자주 먹는 동료를 추가해 보세요.</p>
+        <p class="hint">멤버 카드의 ＋를 누르면 오늘 모임에 바로 들어가요.</p>
+      </div>
+
+      <div id="subGroups" hidden>
+        <ul class="list group-list" id="groupList"></ul>
+        <p class="empty" id="groupEmpty">아직 그룹이 없어요. ‘총무팀’, ‘교육기획팀’처럼 묶어 두면 한 번에 초대할 수 있어요.</p>
+      </div>
+    </section>
+
+    <!-- ================= 식당 ================= -->
+    <section class="panel" id="tab-food" data-panel="food" hidden>
+      <div class="view-head"><h2>지역·식당</h2></div>
+
+      <section class="card">
+        <div class="grid2">
+          <label class="field"><span>시/도</span>
+            <select id="regionSido"></select>
+          </label>
+          <label class="field"><span>시·군·구</span>
+            <input id="regionGugun" type="text" placeholder="예: 수원시 팔달구" autocomplete="off">
+          </label>
+        </div>
+        <label class="field"><span>검색어</span>
+          <input id="foodQuery" type="search" placeholder="식당 이름이나 메뉴 (예: 칼국수)" autocomplete="off">
+        </label>
+        <div class="row wrap">
+          <button id="btnSearchFood" class="btn primary small" type="button">🔍 식당 찾기</button>
+          <button id="btnAddRestaurant" class="btn small" type="button">＋ 직접 추가</button>
+        </div>
+        <p class="hint" id="foodKeyState"></p>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h3>식당 목록</h3>
+          <span class="muted" id="foodCount"></span>
+        </div>
+        <ul class="list food-list" id="foodList"></ul>
+        <p class="empty" id="foodEmpty">지역을 고르고 ‘식당 찾기’를 눌러 보세요. 인증키가 없으면 예시 식당과 직접 추가한 식당이 보여요.</p>
+      </section>
+
+      <section class="card">
+        <h3>지도에서 찾기</h3>
+        <p class="muted small" id="mapHint">지도 앱에서 같은 검색어로 바로 찾아볼 수 있어요.</p>
+        <div class="row wrap" id="mapLinks"></div>
+      </section>
+    </section>
+
+    <!-- ================= 설정 ================= -->
+    <section class="panel" id="tab-settings" data-panel="settings" hidden>
+      <div class="view-head"><h2>설정</h2></div>
+
+      <section class="card">
+        <h3>공공데이터포털 인증키</h3>
+        <p class="hint">data.go.kr에서 발급한 인증키를 넣으면 지역 음식점을 자동으로 불러와요. 키는 이 브라우저에만 저장되고 화면에는 가려서 표시돼요.</p>
+        <label class="field"><span>인증키 (Encoding·Decoding 모두 OK)</span>
+          <input id="dataKeyInput" type="password" autocomplete="off" spellcheck="false" placeholder="인증키 붙여넣기">
+        </label>
+        <div class="row wrap">
+          <button id="btnSaveDataKey" class="btn primary small" type="button">저장</button>
+          <button id="btnClearDataKey" class="btn small" type="button">삭제</button>
+        </div>
+        <p class="hint" id="dataKeyState"></p>
+      </section>
+
+      <section class="card">
+        <h3>공용 DB (Supabase)</h3>
+        <p class="hint">Supabase 프로젝트 URL과 anon key를 넣으면 모임방과 응답이 기기 사이에서 자동으로 맞춰져요. 비워 두면 이 기기에만 저장돼요.</p>
+        <label class="field"><span>프로젝트 URL</span>
+          <input id="sbUrlInput" type="url" autocomplete="off" spellcheck="false" placeholder="https://xxxx.supabase.co">
+        </label>
+        <label class="field"><span>anon key</span>
+          <input id="sbKeyInput" type="password" autocomplete="off" spellcheck="false" placeholder="eyJhbGci…">
+        </label>
+        <div class="row wrap">
+          <button id="btnSaveSb" class="btn primary small" type="button">저장</button>
+          <button id="btnTestSb" class="btn small" type="button">연결 테스트</button>
+          <button id="btnClearSb" class="btn small" type="button">삭제</button>
+        </div>
+        <p class="hint" id="sbState"></p>
+        <details class="sql-box" id="sqlBox">
+          <summary>테이블 만들기 SQL 보기</summary>
+          <p class="hint">Supabase 대시보드 → SQL Editor에서 한 번만 실행하세요.</p>
+          <pre id="sqlText"></pre>
+          <button id="btnCopySql" class="btn small" type="button">SQL 복사</button>
+        </details>
+      </section>
+
+      <section class="card">
+        <h3>화면 테마</h3>
+        <div class="seg" id="themeSeg">
+          <button type="button" data-theme="auto">자동</button>
+          <button type="button" data-theme="light">라이트</button>
+          <button type="button" data-theme="dark">다크</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h3>데이터 관리</h3>
+        <div class="row wrap">
+          <button id="btnExport" class="btn small" type="button">내보내기</button>
+          <button id="btnImport" class="btn small" type="button">가져오기</button>
+          <button id="btnReset" class="btn small danger" type="button">전체 초기화</button>
+        </div>
+        <p class="hint" id="storageState"></p>
+      </section>
+
+      <section class="card about">
+        <h3>앱 정보</h3>
+        <p>SSHR Lunch <span id="appVersion">v1.0.0</span> · 상생협력 점심 도우미</p>
+        <p class="hint">홈 화면에 추가하면 앱처럼 열려요. iPhone은 공유 → ‘홈 화면에 추가’, Android는 메뉴 → ‘홈 화면에 추가’를 눌러 주세요.</p>
+        <p class="hint">이 앱은 개인 연락처를 저장하지 않아요. 멤버 이름은 이 기기(또는 연결한 공용 DB)에만 남습니다.</p>
+      </section>
+    </section>
+
+  </main>
+
+  <nav class="tabbar" id="tabbar" aria-label="주요 화면">
+    <button class="tab-btn on" type="button" data-tab="pick" aria-selected="true">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4.5"/><g fill="currentColor" stroke="none"><circle cx="9" cy="9" r="1.5"/><circle cx="15" cy="9" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="9" cy="15" r="1.5"/><circle cx="15" cy="15" r="1.5"/></g></svg>
+      <span>뽑기</span>
+    </button>
+    <button class="tab-btn" type="button" data-tab="room" aria-selected="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h5M8 17h3"/></svg>
+      <span>모임방</span>
+    </button>
+    <button class="tab-btn" type="button" data-tab="mates" aria-selected="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="9" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="8" r="2.4"/><path d="M16 14c2.4 0 4.2 1.6 4.6 4.2"/></svg>
+      <span>멤버·그룹</span>
+    </button>
+    <button class="tab-btn" type="button" data-tab="food" aria-selected="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s6.5-6.1 6.5-11a6.5 6.5 0 1 0-13 0C5.5 14.9 12 21 12 21Z"/><circle cx="12" cy="10" r="2.4"/></svg>
+      <span>식당</span>
+    </button>
+    <button class="tab-btn" type="button" data-tab="settings" aria-selected="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="17" r="2"/></svg>
+      <span>설정</span>
+    </button>
+  </nav>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<div class="sheet-wrap" id="sheet" hidden>
+  <div class="sheet-backdrop" id="sheetBackdrop"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <header class="sheet-head">
+      <h2 id="sheetTitle">제목</h2>
+      <button id="sheetClose" class="icon-btn" type="button" aria-label="닫기">✕</button>
+    </header>
+    <div class="sheet-body" id="sheetBody"></div>
+  </div>
+</div>
+
+<script src="./app.js" defer></script>
+</body>
+</html>
